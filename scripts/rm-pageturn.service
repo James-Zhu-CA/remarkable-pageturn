@@ -1,0 +1,14 @@
+[Unit]
+Description=rm-pageturn touch interceptor
+After=multi-user.target
+ConditionPathExists=/home/root/rm-pageturn
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sh -c "killall rm-pageturn 2>/dev/null || true"
+ExecStart=/home/root/rm-pageturn
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target
