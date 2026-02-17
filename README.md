@@ -28,7 +28,7 @@ Tip: For easier setup and troubleshooting, using an AI coding assistant is recom
    export RM_HOST=root@10.11.99.1
    ./scripts/deploy.sh
    ```
-   This installs/updates a `systemd` service (`rm-pageturn.service`) and enables auto-start.
+   This installs/updates a persistent `systemd` service (`/usr/lib/systemd/system/rm-pageturn.service`) and enables auto-start.
 3. Authentication options (choose one):
    - SSH key (recommended): leave password prompt empty.
    - Password via env var:
@@ -104,6 +104,14 @@ You can adjust sensitivity by editing `src/main.c` and redeploying:
 - Try `./toggle.sh --force`
 - Or use `./rm-pageturn` directly
 
+**Lost after reboot / service not found?**
+- Re-run deployment: `./scripts/deploy.sh`
+- Verify service file and boot link:
+  - `ssh root@10.11.99.1 'ls -l /usr/lib/systemd/system/rm-pageturn.service'`
+  - `ssh root@10.11.99.1 'ls -l /usr/lib/systemd/system/multi-user.target.wants/rm-pageturn.service'`
+- Check status:
+  - `ssh root@10.11.99.1 'systemctl status rm-pageturn --no-pager'`
+
 ---
 
 <a name="chinese"></a>
@@ -135,7 +143,7 @@ You can adjust sensitivity by editing `src/main.c` and redeploying:
    export RM_HOST=root@10.11.99.1
    ./scripts/deploy.sh
    ```
-   脚本会安装/更新 `systemd` 服务（`rm-pageturn.service`）并启用开机自启动。
+   脚本会安装/更新持久化 `systemd` 服务（`/usr/lib/systemd/system/rm-pageturn.service`）并启用开机自启动。
 3. 认证方式（任选其一）：
    - SSH key（推荐）：密码提示时直接回车。
    - 环境变量传入密码：
@@ -210,6 +218,14 @@ ssh root@10.11.99.1 'systemctl restart rm-pageturn'
 **启动脚本提示"未打开PDF"但实际已打开?**
 - 尝试 `./toggle.sh --force`
 - 或直接使用 `./rm-pageturn`
+
+**重启后功能丢失 / 服务找不到?**
+- 重新执行部署：`./scripts/deploy.sh`
+- 检查服务文件与开机链接：
+  - `ssh root@10.11.99.1 'ls -l /usr/lib/systemd/system/rm-pageturn.service'`
+  - `ssh root@10.11.99.1 'ls -l /usr/lib/systemd/system/multi-user.target.wants/rm-pageturn.service'`
+- 查看服务状态：
+  - `ssh root@10.11.99.1 'systemctl status rm-pageturn --no-pager'`
 
 ## 📝 版本历史
 

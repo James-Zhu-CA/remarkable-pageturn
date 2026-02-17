@@ -5,6 +5,10 @@ HOST="${RM_HOST:-root@10.11.99.1}"
 SRC_DIR="$(dirname "$0")/../src"
 BIN_NAME="rm-pageturn"
 SERVICE_FILE="$(dirname "$0")/rm-pageturn.service"
+REMOTE_UNIT_DIR="/usr/lib/systemd/system"
+REMOTE_WANTS_DIR="/usr/lib/systemd/system/multi-user.target.wants"
+REMOTE_UNIT_FILE="$REMOTE_UNIT_DIR/rm-pageturn.service"
+REMOTE_WANTS_LINK="$REMOTE_WANTS_DIR/rm-pageturn.service"
 SSH_OPTS="-o StrictHostKeyChecking=accept-new"
 USE_SSHPASS=0
 PASS=""
@@ -65,14 +69,16 @@ ssh_cmd \
   "set -e; \
    mount -o remount,rw /; \
    trap 'mount -o remount,ro /' EXIT; \
-   if mount | grep -q ' on /etc type overlay '; then \
-     umount -R /etc || true; \
-   fi; \
-   cp /home/root/rm-pageturn.service /etc/systemd/system/rm-pageturn.service; \
-   chmod 644 /etc/systemd/system/rm-pageturn.service; \
+   mkdir -p $REMOTE_UNIT_DIR; \
+   cp /home/root/rm-pageturn.service $REMOTE_UNIT_FILE; \
+   chmod 644 $REMOTE_UNIT_FILE; \
+   mkdir -p $REMOTE_WANTS_DIR; \
+   ln -sf ../rm-pageturn.service $REMOTE_WANTS_LINK; \
+   rm -f /etc/systemd/system/rm-pageturn.service /etc/systemd/system/multi-user.target.wants/rm-pageturn.service; \
    systemctl daemon-reload; \
-   systemctl enable rm-pageturn.service; \
-   systemctl restart rm-pageturn.service"
+   systemctl restart rm-pageturn.service; \
+   test -f $REMOTE_UNIT_FILE; \
+   test -L $REMOTE_WANTS_LINK"
 
 echo "Done! Usage:"
 echo "  ssh $HOST 'systemctl status rm-pageturn --no-pager'"
